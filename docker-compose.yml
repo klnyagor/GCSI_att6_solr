@@ -1,0 +1,36 @@
+services:
+  web:
+    build: .
+    container_name: cbo_web
+    depends_on:
+      - cbo_db
+      - solr
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@cbo_db:5432/cbo_db
+      - SOLR_URL=http://solr:8983/solr/cbo_core
+
+  cbo_db:
+    image: postgres:15
+    container_name: cbo_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cbo_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - cbo_data:/var/lib/postgresql/data
+
+  solr:
+    image: solr:9
+    container_name: solr
+    ports:
+      - "8983:8983"
+    command:
+      - solr-precreate
+      - cbo_core
+
+volumes:
+  cbo_data:
